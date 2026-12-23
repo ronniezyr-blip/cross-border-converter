@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f45151" />
+  <title>跨境换算｜中美常用单位转换</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div>
+      <h1>跨境换算</h1>
+      <p>中美常用单位，一站快速转换</p>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <nav class="category-tabs" aria-label="换算类别"></nav>
+    <p class="category-description" id="categoryDescription"></p>
+
+    <section class="converter" id="standardConverter" aria-label="单位换算器">
+      <div class="field amount-field">
+        <label for="amount">转换数值</label>
+        <input id="amount" type="number" inputmode="decimal" step="any" value="10" />
+      </div>
+      <div class="field">
+        <label for="fromUnit">来源单位</label>
+        <select id="fromUnit"></select>
+      </div>
+      <button class="swap-button" id="swapButton" type="button" aria-label="交换单位" title="交换单位">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11m0 0-3-3m3 3-3 3M17 17H6m0 0 3 3m-3-3 3-3"/></svg>
+      </button>
+      <div class="field">
+        <label for="toUnit">目标单位</label>
+        <select id="toUnit"></select>
+      </div>
+      <div class="equals" aria-hidden="true">=</div>
+      <div class="result-wrap" aria-live="polite">
+        <span class="result-label">换算结果</span>
+        <div class="result" id="result"></div>
+        <button class="copy-button" id="copyButton" type="button">复制结果</button>
+      </div>
+      <div class="relationship" id="relationship"></div>
+      <div class="compound-result" id="compoundResult" hidden></div>
+    </section>
+
+    <section class="shipping-tools" id="shippingTools" hidden>
+      <article class="shipping-card">
+        <div class="shipping-card-head">
+          <span class="step-number">1</span>
+          <div><h2>尺寸与体积换算</h2><p>分别输入长、宽、高，自动换算为美国常用尺寸与体积单位。</p></div>
+        </div>
+        <div class="dimension-grid" id="volumeDimensions"></div>
+        <div class="shipping-results" aria-live="polite">
+          <div class="result-block"><span>美国尺寸</span><strong id="usDimensions">—</strong><small>长 × 宽 × 高，单位：英寸</small></div>
+          <div class="result-block featured"><span>美国体积</span><strong id="usVolume">—</strong><small id="usVolumeFeet">—</small></div>
+        </div>
+      </article>
+
+      <article class="shipping-card">
+        <div class="shipping-card-head">
+          <span class="step-number">2</span>
+          <div><h2>体积重与实际重量比较</h2><p>尺寸会自动统一为厘米，实际重量会自动统一为千克后计算。</p></div>
+        </div>
+        <div class="dimension-grid" id="weightDimensions"></div>
+        <div class="shipping-extra-grid">
+          <div class="field"><label for="divisor">体积重参数</label><input id="divisor" type="number" inputmode="decimal" min="1" step="1" value="6000" list="divisorOptions" /><datalist id="divisorOptions"><option value="6000"></option><option value="8000"></option></datalist></div>
+          <div class="field optional-weight"><label for="actualWeight">实际重量（选填）</label><div class="value-unit-pair"><input id="actualWeight" type="number" inputmode="decimal" min="0" step="any" placeholder="可留空" /><select id="actualWeightUnit" aria-label="实际重量单位"></select></div></div>
+        </div>
+        <p class="formula-note">体积重 A = 长(cm) × 宽(cm) × 高(cm) ÷ 参数</p>
+        <div class="shipping-results comparison-results" aria-live="polite">
+          <div class="result-block featured"><span>结果 A · 体积重</span><strong id="volumetricWeight">—</strong><small id="normalizedDimensions">请输入完整尺寸</small></div>
+          <div class="result-block"><span>结果 B · A − 实际重量</span><strong id="weightDifference">—</strong><small id="weightDifferenceNote">未填写实际重量时不计算</small></div>
+          <div class="shipping-verdict neutral" id="shippingVerdict">填写实际重量后显示计费判断</div>
+        </div>
+        <div class="freight-calculator">
+          <div class="freight-heading"><h3>运费计算</h3><p>自动使用体积重与实际重量中较大的计费重量</p></div>
+          <div class="freight-layout">
+            <div class="field"><label for="freightPrice">运费单价</label><div class="value-unit-pair freight-price-pair"><input id="freightPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="输入单价" /><select id="freightPriceUnit" aria-label="运费单价单位"><option value="kg">元/kg</option><option value="100g">元/100g</option></select></div></div>
+            <div class="freight-result"><span>预计运费</span><strong id="freightCost">—</strong><small id="freightFormula">请先填写实际重量和运费单价</small></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="rate-panel" id="ratePanel" hidden>
+      <div>
+        <h2>金额汇率设置</h2>
+        <p>手动设置美元兑人民币汇率</p>
+      </div>
+      <label class="rate-input">1 USD = <input id="exchangeRate" type="number" inputmode="decimal" min="0.0001" step="0.0001" value="7.2000" /> CNY</label>
+      <p class="rate-note">此汇率为手动输入，仅供换算参考，不是实时汇率。请根据需要自行更新。</p>
+    </section>
+
+    <div class="lower-grid" id="standardLower">
+      <section class="quick-section">
+        <div class="section-heading">
+          <h2>常用换算</h2>
+          <span id="quickLabel"></span>
+        </div>
+        <div class="quick-list" id="quickList"></div>
+      </section>
+
+      <section class="history-section">
+        <div class="section-heading history-heading">
+          <h2>最近换算</h2>
+          <button type="button" id="clearHistory">清空记录</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>换算结果会自动保存在当前浏览器中，数据不会上传。</footer>
+  <script src="app.js"></script>
+</body>
+</html>
